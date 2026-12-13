@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Template Studio</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">PDF</div>
+                <div>
+                    <h1>Template Studio</h1>
+                    <p>AcroFields and variables</p>
+                </div>
+            </div>
+
+            <form id="uploadForm" class="upload-panel">
+                <input id="fileInput" type="file" accept="application/pdf" hidden>
+                <input id="templateName" class="input" type="text" placeholder="Template name">
+                <button id="chooseFile" class="btn secondary" type="button">Choose PDF</button>
+                <button class="btn primary" type="submit">Create Template</button>
+                <div id="selectedFile" class="file-name"></div>
+            </form>
+
+            <div class="sidebar-section">
+                <div class="section-title">Templates</div>
+                <div id="templateList" class="template-list"></div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="section-title">Fonts</div>
+                <form id="fontForm" class="upload-panel compact">
+                    <input id="fontInput" type="file" accept=".ttf,.otf,font/ttf,font/otf" hidden>
+                    <button id="chooseFont" class="btn secondary" type="button">Choose Font</button>
+                    <button class="btn primary" type="submit">Install Font</button>
+                    <div id="selectedFont" class="file-name"></div>
+                </form>
+                <div id="fontList" class="font-list"></div>
+            </div>
+        </aside>
+
+        <main class="workspace">
+            <header class="toolbar">
+                <div>
+                    <div id="currentName" class="current-name">No template selected</div>
+                    <div id="currentMeta" class="current-meta">Upload or select a PDF template.</div>
+                </div>
+                <div class="toolbar-actions">
+                    <button id="addTextField" class="tool-btn" type="button" title="Draw text field">T</button>
+                    <button id="addParagraphField" class="tool-btn" type="button" title="Draw paragraph template">P</button>
+                    <button id="addDateField" class="tool-btn" type="button" title="Draw date field">D</button>
+                    <button id="addImageField" class="tool-btn" type="button" title="Draw image field">I</button>
+                    <button id="addCoverField" class="tool-btn" type="button" title="Remove/cover PDF content">W</button>
+                    <button id="saveTemplate" class="btn primary" type="button">Save</button>
+                    <button id="downloadEdited" class="btn secondary" type="button">Download Edited PDF</button>
+                    <button id="downloadAcro" class="btn secondary" type="button">Download Acro PDF</button>
+                    <a class="btn secondary" href="/" target="_blank">HTML Composer</a>
+                </div>
+            </header>
+
+            <section class="canvas-band">
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-title">Open a template to start mapping variables.</div>
+                    <div class="empty-copy">Draw boxes over dates, logos, signatures, names, and any repeated document data.</div>
+                </div>
+                <div id="pdfViewer" class="pdf-viewer"></div>
+            </section>
+        </main>
+
+        <aside class="inspector">
+            <section class="panel">
+                <div class="panel-header">
+                    <h2>Field</h2>
+                    <button id="deleteField" class="icon-btn danger" type="button" title="Delete selected field">Delete</button>
+                </div>
+                <div id="fieldEditor" class="field-editor muted-block">Select or draw a field.</div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <h2>Generate</h2>
+                    <button id="generatePdf" class="btn primary small" type="button">Generate</button>
+                </div>
+                <div id="generationForm" class="generation-form muted-block">Saved fields will appear here.</div>
+            </section>
+        </aside>
+    </div>
+
+    <div id="inlineFormatBar" class="inline-format-bar hidden">
+        <button data-command="bold" type="button" title="Bold selected text"><strong>B</strong></button>
+        <button data-command="italic" type="button" title="Italic selected text"><em>I</em></button>
+        <button data-command="removeFormat" type="button" title="Clear formatting">Tx</button>
+        <button data-command="justifyLeft" type="button" title="Align left">L</button>
+        <button data-command="justifyCenter" type="button" title="Align center">C</button>
+        <button data-command="justifyRight" type="button" title="Align right">R</button>
+        <button data-command="removeObject" type="button" title="Remove this PDF content">Remove</button>
+        <button data-command="deleteField" type="button" title="Delete editor object">Delete</button>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <div id="loadingText">Working...</div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

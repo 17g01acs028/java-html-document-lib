@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Filler API Console</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Caveat:wght@600&family=Pacifico&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M14 2H6C4.89543 2 4 2.89543 4 4V20C4 21.1046 4.89543 22 6 22H18C19.1046 22 20 21.1046 20 20V8L14 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M14 2V8H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16 13H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16 17H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M10 9H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h1>PDF Filler Studio</h1>
+            </div>
+            <p class="subtitle">Upload your PDF template, map acrofields, and generate filled documents instantly.</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Step 1: Upload -->
+            <section class="card upload-section" id="uploadSection">
+                <div class="card-header">
+                    <h2>1. Upload Template</h2>
+                </div>
+                <div class="card-body">
+                    <div class="drop-zone" id="dropZone">
+                        <input type="file" id="fileInput" accept="application/pdf" hidden>
+                        <div class="drop-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M17 8L12 3L7 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M12 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <p>Drag & drop your PDF file here, or <span class="text-primary">browse</span></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 2: Form Builder (Hidden initially) -->
+            <section class="card form-section hidden" id="formSection">
+                <div class="card-header">
+                    <h2>2. Fill Acrofields</h2>
+                    <span class="badge" id="fieldCount">0 fields found</span>
+                </div>
+                <div class="card-body">
+                    <form id="dynamicForm" class="dynamic-form">
+                        <!-- Dynamic fields will be injected here -->
+                    </form>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-primary w-full" id="btnGenerate">
+                        Generate & Download PDF
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p id="loadingText">Processing...</p>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Template API</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Inter, Arial, sans-serif; color: #17202a; background: #f3f6f9; }
+        header { padding: 22px max(24px, calc((100vw - 980px) / 2)); background: #111827; color: white; }
+        h1 { margin: 0; font-size: 24px; }
+        main { width: min(980px, calc(100% - 32px)); margin: 32px auto 64px; }
+        section { padding: 22px 0; border-bottom: 1px solid #d8e0e8; }
+        h2 { margin: 0 0 10px; font-size: 18px; }
+        p, li { color: #475569; line-height: 1.55; }
+        code { font-family: "SFMono-Regular", Consolas, monospace; }
+        pre { overflow: auto; padding: 16px; border-radius: 6px; background: #111827; color: #e5edf5; line-height: 1.45; }
+        .method { color: #0f766e; font-weight: 800; }
+        a { color: #0f766e; }
+    </style>
+</head>
+<body>
+<header><h1>PDF Template API</h1></header>
+<main>
+    <section>
+        <h2>Generate From A Saved Template</h2>
+        <p><span class="method">POST</span> <code>/api/html-templates/{templateId}/generate</code></p>
+        <pre><code>curl -X POST "https://your-host/api/html-templates/TEMPLATE_ID/generate" \
+  -H "Content-Type: application/json" \
+  -o document.pdf \
+  -d '{
+    "values": {
+      "customer_name": "Defence SACCO",
+      "vendor_name": "Sky World Limited",
+      "customer_logo": "https://example.com/logo.png"
+    }
+  }'</code></pre>
+        <p>The response body is <code>application/pdf</code>. Text and image keys must match variables used in the saved template.</p>
+    </section>
+
+    <section>
+        <h2>Generate From Exported JSON</h2>
+        <p><span class="method">POST</span> <code>/api/html-certificates/generate</code></p>
+        <pre><code>curl -X POST "https://your-host/api/html-certificates/generate" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/pdf" \
+  --data-binary @template-with-values.json \
+  -o document.pdf</code></pre>
+        <p>Send the JSON exported by the editor. Replace entries in its top-level <code>values</code> object before submitting it.</p>
+    </section>
+
+    <section>
+        <h2>Template Management</h2>
+        <ul>
+            <li><code>GET /api/html-templates</code> lists saved templates.</li>
+            <li><code>GET /api/html-templates/{id}</code> returns the complete template.</li>
+            <li><code>POST /api/html-templates</code> saves <code>{"name":"...","template":{...}}</code>.</li>
+            <li><code>PUT /api/html-templates/{id}</code> updates the saved template.</li>
+            <li><code>DELETE /api/html-templates/{id}</code> deletes it.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Hosting Configuration</h2>
+        <ul>
+            <li><code>PORT</code>: HTTP port assigned by the hosting platform.</li>
+            <li><code>APP_DATA_DIR</code>: persistent mounted directory for SQLite data.</li>
+            <li><code>CORS_ALLOWED_ORIGINS</code>: comma-separated client origins, or <code>*</code>.</li>
+        </ul>
+        <p>Mount <code>APP_DATA_DIR</code> on persistent storage so templates survive deployments.</p>
+        <p><a href="/">Return to PDF Template Studio</a></p>
+    </section>
+</main>
+</body>
+</html>

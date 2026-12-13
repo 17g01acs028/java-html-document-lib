@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Certificate Composer</title>
+    <link id="googleFontLink" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700;900&family=Poppins:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Oswald:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700;800&family=Lato:wght@400;700;900&display=swap">
+    <link rel="stylesheet" href="certificate-html.css?v=20260629-2">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand">PDF Template Studio</div>
+        <div class="document-identity">
+            <input id="documentName" class="document-name" value="Untitled document" aria-label="Document name">
+            <span id="saveStatus">Not saved</span>
+        </div>
+        <div class="topbar-actions">
+            <button id="undoAction" class="icon-button" type="button" title="Undo"><i data-lucide="undo-2"></i></button>
+            <button id="redoAction" class="icon-button" type="button" title="Redo"><i data-lucide="redo-2"></i></button>
+            <button id="saveTemplate" type="button"><i data-lucide="save"></i> Save</button>
+            <span class="toolbar-divider"></span>
+            <button id="exportPng" type="button"><i data-lucide="image-down"></i> PNG</button>
+            <button id="exportPdf" type="button"><i data-lucide="file-down"></i> PDF</button>
+            <a class="topbar-link" href="/api-docs.html" target="_blank"><i data-lucide="book-open"></i> API</a>
+            <button id="generateApiPdf" class="primary-action" type="button"><i data-lucide="braces"></i> Generate API PDF</button>
+        </div>
+    </header>
+
+    <aside class="side">
+        <section class="tool-section">
+            <h2>Templates</h2>
+            <select id="savedTemplateList" aria-label="Saved templates">
+                <option value="">Unsaved document</option>
+            </select>
+            <div class="controls compact">
+                <button id="newTemplate" type="button"><i data-lucide="file-plus-2"></i> New</button>
+                <button id="loadTemplateButton" type="button"><i data-lucide="folder-open"></i> Load</button>
+                <button id="deleteTemplateButton" type="button"><i data-lucide="trash-2"></i> Delete</button>
+            </div>
+        </section>
+
+        <section class="tool-section">
+            <h2>Elements</h2>
+            <div class="tool-grid">
+                <button id="addText" type="button" draggable="true" data-tool="text"><i data-lucide="type"></i> Text</button>
+                <button id="addImage" type="button" draggable="true" data-tool="image"><i data-lucide="image-plus"></i> Image</button>
+                <button id="addImagePlaceholder" type="button" draggable="true" data-tool="image-placeholder"><i data-lucide="scan"></i> Image field</button>
+                <button id="addCover" type="button" draggable="true" data-tool="rect"><i data-lucide="square"></i> Rectangle</button>
+                <button id="addLine" type="button" draggable="true" data-tool="line"><i data-lucide="minus"></i> Line</button>
+                <button id="addEllipse" type="button" draggable="true" data-tool="ellipse"><i data-lucide="circle"></i> Circle</button>
+                <button id="addTriangle" type="button" draggable="true" data-tool="triangle"><i data-lucide="triangle"></i> Triangle</button>
+            </div>
+        </section>
+
+        <label class="upload">
+            Background image or PDF
+            <input id="backgroundInput" type="file" accept="image/*,application/pdf">
+        </label>
+
+        <section class="page-setup">
+            <h2>Page Setup</h2>
+            <label class="check-row"><input id="matchBackgroundSize" type="checkbox" checked> Match uploaded background</label>
+            <label>Preset
+                <select id="pagePreset">
+                    <option value="1123x794">A4 landscape</option>
+                    <option value="794x1123">A4 portrait</option>
+                    <option value="1056x816">Letter landscape</option>
+                    <option value="816x1056">Letter portrait</option>
+                    <option value="custom">Custom</option>
+                </select>
+            </label>
+            <div class="grid-2">
+                <label>Width <input id="pageWidth" type="number" min="200" max="6000" value="1123"></label>
+                <label>Height <input id="pageHeight" type="number" min="200" max="6000" value="794"></label>
+            </div>
+            <div class="page-setup-actions">
+                <label>Background <input id="pageBackgroundColor" type="color" value="#ffffff"></label>
+                <button id="applyPageSize" type="button">Apply Size</button>
+            </div>
+        </section>
+
+        <div class="controls">
+            <button id="copySelected" type="button"><i data-lucide="copy"></i> Copy</button>
+            <button id="duplicateSelectedButton" type="button"><i data-lucide="copy-plus"></i> Duplicate</button>
+            <button id="groupSelected" type="button">Group Selected</button>
+            <button id="ungroupSelected" type="button">Ungroup</button>
+            <button id="toggleGroupLock" type="button">Lock Group</button>
+            <button id="deleteSelected" type="button"><i data-lucide="trash-2"></i> Delete</button>
+        </div>
+
+        <section id="selectedPanel" class="panel hidden">
+            <h2>Selected</h2>
+            <label class="text-control">Font family
+                <select id="fontFamily">
+                    <option value="Inter">Inter</option>
+                    <option value="Roboto">Roboto</option>
+                    <option value="Poppins">Poppins</option>
+                    <option value="Montserrat">Montserrat</option>
+                    <option value="Oswald">Oswald</option>
+                    <option value="Playfair Display">Playfair Display</option>
+                    <option value="Lato">Lato</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Georgia">Georgia</option>
+                </select>
+            </label>
+            <div class="grid-2 text-control">
+                <label>Font size <input id="fontSize" type="number" min="6" max="96" value="18"></label>
+                <label>Line spacing <input id="lineHeight" type="number" min="0.7" max="3" step="0.05" value="1.16"></label>
+            </div>
+            <label class="text-control">Color <input id="textColor" type="color" value="#111827"></label>
+            <label>Fill / rectangle color <input id="fillColor" type="color" value="#ffffff"></label>
+            <label class="text-control">Highlight <input id="highlightColor" type="color" value="#fff3a3"></label>
+            <label id="imageVariableRow">Image variable key <input id="imageVariableKey" placeholder="company_logo"></label>
+            <div class="grid-2">
+                <label>Rotation <input id="elementRotation" type="number" min="-360" max="360" value="0"></label>
+                <label>Opacity <input id="elementOpacity" type="number" min="0" max="100" value="100"></label>
+            </div>
+            <label>Corner radius <input id="cornerRadius" type="number" min="0" max="500" value="0"></label>
+            <label class="check-row"><input id="outlineEnabled" type="checkbox" checked> Outline enabled</label>
+            <div class="grid-2">
+                <label>Outline color <input id="outlineColor" type="color" value="#7c3aed"></label>
+                <label>Outline width <input id="outlineWidth" type="number" min="0" max="12" value="1"></label>
+            </div>
+            <div class="grid-2 text-control">
+                <label>Horizontal align
+                    <select id="textAlign">
+                        <option value="left">Left</option>
+                        <option value="center">Center</option>
+                        <option value="right">Right</option>
+                    </select>
+                </label>
+                <label>Vertical align
+                    <select id="verticalAlign">
+                        <option value="top">Top</option>
+                        <option value="middle">Middle</option>
+                        <option value="bottom">Bottom</option>
+                    </select>
+                </label>
+            </div>
+            <div class="controls compact text-control">
+                <button data-command="bold" type="button">Bold</button>
+                <button data-command="italic" type="button">Italic</button>
+                <button data-command="underline" type="button">Underline</button>
+                <button id="applyHighlight" type="button">Highlight</button>
+                <button data-transform="upper" type="button">UPPER</button>
+                <button data-transform="lower" type="button">lower</button>
+                <button data-transform="title" type="button">Title</button>
+                <button data-transform="sentence" type="button">Sentence</button>
+                <button data-transform="clear" type="button">Clear Case</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Variables</h2>
+            <div id="variablePanel"></div>
+        </section>
+
+        <div class="controls">
+            <button id="exportJson" type="button">Export Template JSON</button>
+            <button id="copyJson" type="button">Copy Template JSON</button>
+            <button id="importJsonButton" type="button">Import Template JSON</button>
+            <button id="pasteJson" type="button">Paste Template JSON</button>
+        </div>
+        <input id="importJsonInput" class="hidden" type="file" accept="application/json,.json">
+    </aside>
+
+    <main class="workspace">
+        <div id="canvasViewport" class="canvas-viewport">
+            <div id="certificate" class="certificate">
+                <div class="empty-bg"></div>
+            </div>
+        </div>
+        <div class="zoom-control">
+            <button id="fitCanvas" type="button">Fit</button>
+            <i data-lucide="zoom-out"></i>
+            <input id="canvasZoom" type="range" min="20" max="150" value="100">
+            <i data-lucide="zoom-in"></i>
+            <output id="zoomValue">100%</output>
+        </div>
+    </main>
+
+    <div id="contextMenu" class="context-menu hidden">
+        <button data-action="copy" type="button">Copy</button>
+        <button data-action="paste" type="button">Paste</button>
+        <button data-action="duplicate" type="button">Duplicate</button>
+        <button data-action="group" type="button">Group Selected</button>
+        <button data-action="ungroup" type="button">Ungroup</button>
+        <button data-action="lock" type="button">Lock / Unlock Group</button>
+        <button data-action="front" type="button">Bring to front</button>
+        <button data-action="back" type="button">Send to back</button>
+        <button data-action="delete" type="button">Delete</button>
+    </div>
+
+    <script src="certificate-html.js?v=20260629-2"></script>
+</body>
+
+</html>
